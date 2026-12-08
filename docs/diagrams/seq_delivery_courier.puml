@@ -1,26 +1,43 @@
 @startuml
+skinparam style strictuml
 skinparam defaultFontName Arial
-skinparam defaultFontSize 16
+skinparam defaultFontSize 17
 skinparam shadowing false
 skinparam dpi 180
 skinparam monochrome true
-skinparam componentStyle uml2
+skinparam maxMessageSize 180
 hide footbox
-skinparam maxMessageSize 170
 autonumber
-participant "Шлюз" as G
-participant "Заказы" as O
-queue "NATS" as N
-participant "Доставка" as D
 actor "Курьер" as C
-loop Принять → забрать → вручить
- C -> G : acceptDelivery /\npickUpDelivery / completeDelivery
- G -> D : Проверенный запрос
- D -> D : Атомарно сменить статус
- D ->> N : delivery.status
- D --> G : Delivery
- G --> C : Результат
- N ->> O : delivery.status
- O -> O : Сохранить courierId\nи статус заказа
+participant "Шлюз" as G
+participant "Доставка" as D
+participant "NATS" as N
+participant "Заказы" as O
+group seq
+ note over C,G : Принять доставку
+ C -> G : acceptDelivery(id)
+ G -> D : acceptDelivery(id)
+ D -> D : Назначить курьера\nи сохранить ASSIGNED
+ D ->> N : delivery.status(ASSIGNED)
+ N ->> O : delivery.status(ASSIGNED)
+ O -> O : Записать courierId\nстатус остаётся READY
+end
+group seq
+ note over C,G : Забрать заказ
+ C -> G : pickUpDelivery(id)
+ G -> D : pickUpDelivery(id)
+ D -> D : Сохранить PICKED_UP
+ D ->> N : delivery.status(PICKED_UP)
+ N ->> O : delivery.status(PICKED_UP)
+ O -> O : Сохранить PICKED_UP
+end
+group seq
+ note over C,G : Вручить заказ
+ C -> G : completeDelivery(id)
+ G -> D : completeDelivery(id)
+ D -> D : Сохранить DELIVERED
+ D ->> N : delivery.status(DELIVERED)
+ N ->> O : delivery.status(DELIVERED)
+ O -> O : Сохранить DELIVERED
 end
 @enduml

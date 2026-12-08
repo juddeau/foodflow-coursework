@@ -1,9 +1,11 @@
 @startuml
+skinparam style strictuml
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
 skinparam dpi 180
 skinparam monochrome true
+skinparam conditionStyle diamond
 skinparam componentStyle uml2
 start
 :Получить код из Git;
@@ -13,17 +15,17 @@ fork
 fork again
  :Установить зависимости\nи собрать шлюз и клиент;
 end fork
-if (Все проверки успешны?) then (да)
+if () then ([проверки успешны])
  :Собрать 6 Docker-образов;
- if (Ветка main?) then (да)
+ if () then ([ветка main])
   :Опубликовать образы\nв Container Registry;
   :Применить манифесты Kubernetes;
   :Обновить образы Deployments;
   :Дождаться rollout status;
- else (нет)
+ else ([другая ветка])
   :Завершить проверку ветки;
  endif
-else (нет)
+else ([есть ошибки])
  :Остановить конвейер\nбез развёртывания;
 endif
 stop

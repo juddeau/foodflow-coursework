@@ -1,23 +1,38 @@
 @startuml
+skinparam style strictuml
 skinparam defaultFontName Arial
 skinparam defaultFontSize 18
 skinparam shadowing false
 skinparam monochrome true
 skinparam dpi 180
+hide stereotype
 left to right direction
 node "ПК / смартфон" as PC <<device>>
-node "Kubernetes: namespace foodflow" <<executionEnvironment>> {
- node "client: 1 Pod\nnginx + React" as CL <<executionEnvironment>>
- node "gateway: 2 Pod\nApollo Server" as G <<executionEnvironment>>
- node "Сервисы" as S <<executionEnvironment>> {
-  artifact "users: 1 Pod\nrestaurants: 1 Pod\norders: 2–6 Pod (HPA)\ndelivery: 2 Pod" as A
+node "Kubernetes: namespace foodflow" as K <<executionEnvironment>> {
+ node "client: 1 Pod\nnginx, TCP 80" as CL <<executionEnvironment>>
+ node "gateway: 2 Pod\nNode.js, TCP 4000" as G <<executionEnvironment>>
+ package "Микросервисы: Node.js, TCP 4000" {
+  node "users: 1 Pod" as U <<executionEnvironment>>
+  node "restaurants: 1 Pod" as R <<executionEnvironment>>
+  node "orders: 2–6 Pod\nHPA" as O <<executionEnvironment>>
+  node "delivery: 2 Pod" as D <<executionEnvironment>>
  }
- node "MongoDB\nStatefulSet + PVC" as M <<executionEnvironment>>
- node "NATS\nDeployment" as N <<executionEnvironment>>
+ node "MongoDB: 1 Pod\nTCP 27017, PVC 1 Gi" as M <<executionEnvironment>>
+ node "NATS: 1 Pod\nTCP 4222" as N <<executionEnvironment>>
 }
 PC -- CL : HTTP\nNodePort 30080
 CL -- G : /graphql
-G -- S : GraphQL
-S -- M : данные
-S -- N : события
+G -- U : GraphQL
+G -- R
+G -- O
+G -- D
+U -- M
+R -- M
+O -- M
+D -- M
+O -- N : события
+D -- N
+U -[hidden]right-> R
+R -[hidden]right-> O
+O -[hidden]right-> D
 @enduml

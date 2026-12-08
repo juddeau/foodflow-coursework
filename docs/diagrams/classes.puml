@@ -1,4 +1,5 @@
 @startuml
+skinparam style strictuml
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -7,19 +8,20 @@ skinparam monochrome true
 skinparam componentStyle uml2
 hide circle
 hide methods
-skinparam nodesep 65
-skinparam ranksep 65
+skinparam nodesep 90
+skinparam linetype polyline
+skinparam ranksep 85
 class USER {
- _id : ObjectId
+ _id : ObjectId {id}
 
  email : string {unique}
  passwordHash : string
  name : string
- phone : string
+ phone : string [0..1]
  role : enum
 }
 class RESTAURANT {
- _id : ObjectId
+ _id : ObjectId {id}
 
  ownerId : string
  name : string
@@ -28,7 +30,7 @@ class RESTAURANT {
  isOpen : boolean
 }
 class MENU_ITEM {
- _id : ObjectId
+ _id : ObjectId {id}
 
  restaurantId : ObjectId
  name : string
@@ -36,7 +38,7 @@ class MENU_ITEM {
  available : boolean
 }
 class ORDER {
- _id : ObjectId
+ _id : ObjectId {id}
 
  customerId : string
  restaurantId : string
@@ -48,7 +50,7 @@ class ORDER {
  statusHistory : array
 }
 class DELIVERY {
- _id : ObjectId
+ _id : ObjectId {id}
 
  orderId : string {unique}
  courierId : string [0..1]
@@ -56,10 +58,10 @@ class DELIVERY {
  dropoffAddress : string
  status : enum
 }
-USER "1" -- "0..1" RESTAURANT : владеет
-RESTAURANT "1" -- "0..*" MENU_ITEM : содержит
-USER "1" -- "0..*" ORDER : оформляет
-RESTAURANT "1" -- "0..*" ORDER : получает
-ORDER "1" -- "0..1" DELIVERY : доставляется
-USER "0..1" -- "0..*" DELIVERY : выполняет
+USER "1" -left- "0..*" RESTAURANT : владеет
+RESTAURANT "1   " -down- "0..*   " MENU_ITEM : содержит
+USER "1" -down- "0..*" ORDER : оформляет
+RESTAURANT "1" -[norank]- "0..*\n " ORDER : получает
+ORDER "1" -down- "0..1" DELIVERY : доставляется
+USER "0..1" -[norank]- "0..*" DELIVERY : выполняет
 @enduml

@@ -1,38 +1,61 @@
 @startuml
+skinparam style strictuml
 skinparam defaultFontName Arial
-skinparam defaultFontSize 16
+skinparam defaultFontSize 17
 skinparam shadowing false
 skinparam dpi 180
 skinparam monochrome true
-skinparam componentStyle uml2
 top to bottom direction
-node "ПК / смартфон" as PC <<device>> {
- artifact "Браузер" as B
+node "ПК / смартфон пользователя" as PC <<device>> {
+ node "Браузер" as B <<executionEnvironment>>
 }
-node "Kubernetes\nnamespace foodflow" as K <<executionEnvironment>> {
- node "client (1 Pod)" as CL <<executionEnvironment>> {
-  artifact "nginx + React" as WEB
+node "Компьютер разработчика" as HOST <<device>> {
+ node "Docker Desktop / Kubernetes\nnamespace foodflow" as K <<executionEnvironment>> {
+  node "client: 1 Pod\nnginx, TCP 80" as CL <<executionEnvironment>> {
+   artifact "web-dist\nHTML, CSS, JS" as WEB
+  }
+  node "gateway: 2 Pod\nNode.js, TCP 4000" as G <<executionEnvironment>> {
+   artifact "dist/index.js" as GW
+  }
+  together {
+   node "users-service\n1 Pod, TCP 4000" as U <<executionEnvironment>> {
+    artifact "dist/index.js" as UA
+   }
+   node "restaurants-service\n1 Pod, TCP 4000" as R <<executionEnvironment>> {
+    artifact "dist/index.js" as RA
+   }
+   node "orders-service\n2–6 Pod, HPA\nTCP 4000" as O <<executionEnvironment>> {
+    artifact "dist/index.js" as OA
+   }
+   node "delivery-service\n2 Pod, TCP 4000" as D <<executionEnvironment>> {
+    artifact "dist/index.js" as DA
+   }
+  }
+  node "mongo: 1 Pod\nMongoDB, TCP 27017" as M <<executionEnvironment>> {
+   artifact "mongod" as MDB
+   artifact "Файлы БД: /data/db\nPVC 1 Gi" as DATA
+  }
+  node "nats: 1 Pod\nNATS, TCP 4222" as N <<executionEnvironment>> {
+   artifact "nats-server" as NB
+  }
+  artifact "ConfigMap и Secret" as CFG
  }
- node "gateway (2 Pod)" as GW <<executionEnvironment>> {
-  artifact "API Gateway" as API
- }
- node "Deployments сервисов" as S <<executionEnvironment>> {
-  artifact "users-service (1 Pod)" as U
-  artifact "restaurants-service (1 Pod)" as R
-  artifact "orders-service (2–6 Pod, HPA)" as O
-  artifact "delivery-service (2 Pod)" as D
- }
- node "mongo (StatefulSet, PVC 1 Gi)" as M <<executionEnvironment>> {
-  artifact "users_db, restaurants_db\norders_db, delivery_db" as DBS
- }
- node "nats (Deployment)" as N <<executionEnvironment>>
- artifact "ConfigMap и Secret" as CFG
 }
 PC -- CL : HTTP, NodePort 30080
-CL -- GW : /graphql, HTTP
-GW -- S : GraphQL / HTTP
-S -- M : MongoDB / TCP
-S -- N : события / TCP
-CFG ..> GW : <<deploy>>
-CFG ..> S : <<deploy>>
+CL -- G : HTTP /graphql, TCP 4000
+G -- U : GraphQL / HTTP
+G -- R
+G -- O
+G -- D
+U -- M : MongoDB / TCP
+R -- M
+O -- M
+D -- M
+O -- N : события / TCP
+D -- N
+U -[hidden]right-> R
+U -[hidden]down-> O
+R -[hidden]down-> D
+O -[hidden]right-> D
+CL -[hidden]right-> CFG
 @enduml

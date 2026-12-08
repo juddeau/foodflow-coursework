@@ -1,4 +1,5 @@
 @startuml
+skinparam style strictuml
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false

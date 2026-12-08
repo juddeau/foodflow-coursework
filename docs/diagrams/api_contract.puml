@@ -1,0 +1,57 @@
+@startuml
+skinparam style strictuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 180
+skinparam monochrome true
+hide circle
+skinparam classAttributeIconSize 0
+hide empty members
+top to bottom direction
+class "DeliveryApi" as API <<interface>> {
+ +acceptDelivery(id : ID) : Delivery
+}
+class "GraphQLResponse" as Response <<dataType>> {
+ data : MutationData [0..1]
+ errors : GraphQLError [0..*]
+}
+class "MutationData" as Data <<dataType>> {
+ acceptDelivery : Delivery
+}
+class "Delivery" as Delivery <<dataType>> {
+ id : ID {id}
+ status : DeliveryStatus
+ courier : UserRef [0..1]
+ order : OrderRef
+}
+class "GraphQLError" as Error <<dataType>> {
+ message : String
+ extensions : ErrorExtensions
+}
+class "ErrorExtensions" as Ext <<dataType>> {
+ code : String
+}
+note as Protocol
+ POST /graphql, JSON
+ Authorization: Bearer JWT
+ Роль: COURIER
+end note
+API ..> Response : результат запроса
+Response ..> Data : data
+Response ..> Error : errors
+Data ..> Delivery
+Error ..> Ext
+note as Success
+ Успех: status = ASSIGNED,
+ courier.id = текущий курьер
+end note
+note as Codes
+ Основные коды ошибок:
+ UNAUTHENTICATED, FORBIDDEN,
+ CONFLICT, SERVICE_UNAVAILABLE
+end note
+Protocol .. API
+Success .. Delivery
+Codes .. Ext
+@enduml
