@@ -79,16 +79,22 @@ cd services/orders-service && npm install && npm test
 `docs/diagrams/*.puml` — рабочие исходники PlantUML. PNG предназначены для отчёта
 и презентации, SVG позволяют увеличивать изображения без потери качества.
 
-Все схемы используют UML: usecase — варианты использования, context и components —
-компоненты, activity и cicd — деятельность, seq_order, seq_delivery и seq_delivery_courier — последовательности,
-state — состояния, classes — классы и логические связи данных, deployment — развёртывание.
-api_contract — контракт acceptDelivery: данные результата и ошибки GraphQL (рисунок 3.6).
-activity показывает ту же операцию с ветвлениями доступа и конфликта (рисунок 1.3).
-deployment_presentation — компактная схема развёртывания для презентации.
-seq_delivery показывает передачу готового заказа в сервис доставки (рисунок 3.3),
-seq_delivery_courier — назначение курьера, получение и вручение (рисунок 3.4).
-Схемы разделены для читаемости; повторяющиеся ответы шлюза опущены.
+В отчёте оставлены восемь архитектурных схем:
+
+| Рисунок | Исходник PlantUML | Содержание |
+|---|---|---|
+| 1.1 | usecase.puml | Роли и варианты использования |
+| 3.1 | components.puml | Компоненты |
+| 3.2 | seq_order.puml | Оформление заказа |
+| 3.3 | seq_delivery_courier.puml | Назначение, получение и вручение |
+| 3.4 | api_contract.puml | Контракт acceptDelivery |
+| 3.5 | classes.puml | Данные и связи |
+| 3.6 | deployment.puml | Подготовленная инфраструктура Kubernetes |
+| 3.7 | cicd.puml | Подготовленный конвейер Jenkins |
+
+`deployment_presentation.puml` — компактный вид для презентации.
 При событии ASSIGNED в заказ записывается курьер, статус остаётся READY.
+Передача готового заказа описана в разделе 3.2 отчёта и контракте order.ready.
 
 Для повторной генерации нужны Java, PlantUML, Graphviz и Python 3:
 
@@ -105,7 +111,7 @@ python3 docs/diagrams/render.py --jar /path/to/plantuml.jar
 python3 docs/diagrams/render.py --jar /path/to/plantuml.jar --png-command 'rsvg-convert -o {output} {input}'
 ```
 
-Рисунки 3.7–3.9 соответствуют файлам classes, deployment и cicd.
+Рисунки 3.5–3.7 соответствуют файлам classes, deployment и cicd.
 Схема развёртывания показывает подготовленную конфигурацию, а не результат запуска кластера.
 
 ## Контракт шлюза
@@ -122,6 +128,15 @@ JWT и вызывает обычные GraphQL API сервисов через �
 сквозного сценария и 8 дополнительных проверок API выполнены успешно на локально запущенных сервисах с MongoDB
 7.0.16 и NATS 2.10.26. Docker Compose, Kubernetes и Jenkins в этой среде не запускались.
 Проверить контейнерный запуск можно командами из раздела выше и `bash test.command`.
+
+[Журнал локальной проверки от 24.11.2026](docs/verification/local-tests-2026-11-24.txt) содержит результаты сквозного сценария, дополнительных API-проверок, модульных тестов и сборки клиента. Это сохранённый журнал указанной проверки, а не новый запуск.
+
+После запуска стенда API-проверки можно повторить из корня проекта:
+
+```bash
+GATEWAY_URL=http://localhost:4000/ node scripts/e2e.mjs
+GATEWAY_URL=http://localhost:4000/ node scripts/api-checks.mjs
+```
 
 ## Автоматическая проверка GitHub
 
@@ -141,7 +156,7 @@ Workflow `.github/workflows/ci.yml` собирает все шесть комп�
 
 ## Материалы курсовой работы
 
-- [Отчёт Word](docs/coursework/report.docx) — 54 страницы, текстовые титул и лист задания, кликабельное оглавление.
+- [Отчёт Word](docs/coursework/report.docx) — 37 страниц, текстовые титул и лист задания, кликабельное оглавление, 17 источников с активными ссылками и два кратких листинга в приложении А.
 - [Отчёт PDF](docs/coursework/report.pdf) — та же текстовая версия отчёта с переходами по содержанию.
 - [Презентация PDF](docs/coursework/presentation.pdf) — 10 слайдов для защиты.
 

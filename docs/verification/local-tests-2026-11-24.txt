@@ -1,0 +1,68 @@
+[55274] 2026/11/24 02:30:20.913320 [INF] Starting nats-server
+[55274] 2026/11/24 02:30:20.913477 [INF]   Version:  2.10.26
+[55274] 2026/11/24 02:30:20.913484 [INF]   Git:      [14fa949]
+[55274] 2026/11/24 02:30:20.913488 [INF]   Name:     NCE6EEWINLK2DRWUKX74NSISPDOQ34HCUHG7KYVOL3LFHSFPQSDZZO3T
+[55274] 2026/11/24 02:30:20.913493 [INF]   ID:       NCE6EEWINLK2DRWUKX74NSISPDOQ34HCUHG7KYVOL3LFHSFPQSDZZO3T
+[55274] 2026/11/24 02:30:20.913882 [INF] Listening for client connections on 127.0.0.1:46222
+[55274] 2026/11/24 02:30:20.913953 [INF] Server is ready
+API Gateway запущен: http://localhost:46100/
+MongoDB подключена: mongodb://127.0.0.1:27037/verify_restaurants
+MongoDB подключена: mongodb://127.0.0.1:27037/verify_orders
+MongoDB подключена: mongodb://127.0.0.1:27037/verify_users
+MongoDB подключена: mongodb://127.0.0.1:27037/verify_delivery
+NATS подключён: nats://127.0.0.1:46222
+NATS подключён: nats://127.0.0.1:46222
+restaurants-service запущен: http://localhost:46102/
+delivery-service запущен: http://localhost:46104/
+orders-service запущен: http://localhost:46103/
+users-service запущен: http://localhost:46101/
+OK  вход клиента, получен JWT
+OK  рестораны и меню: 2 шт.
+OK  заказ создан, сумма блюд 890 ₽, итого 1039 ₽
+OK  клиент не может принять заказ за ресторан
+OK  ресторан принял заказ и отметил готовым
+Создано задание на доставку заказа 6b04cc8d7e574920d2fa3111
+OK  событие order.ready дошло, у курьера появилось задание
+OK  экран курьера видит состав и сумму свободного заказа
+OK  курьер взял, забрал и доставил заказ
+OK  событие delivery.status дошло, заказ DELIVERED
+OK  проверка данных: курьер «Пётр Курьеров», доставка DELIVERED
+История статусов: CREATED -> ACCEPTED -> READY -> PICKED_UP -> DELIVERED
+
+ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ
+OK анонимный запрос защищён
+OK внешние служебные заголовки не дают авторизацию
+OK внутренние операции не опубликованы шлюзом
+OK алиасы, фрагменты, аргументы и вложенные связи меню
+OK связанные данные заказа клиента
+OK запрос экрана ресторана
+OK карточки курьера с GraphQL-фрагментами
+OK поддельный JWT отклонён
+Дополнительных проверок: 8
+✔ ресторан принимает новый заказ, клиент не может (0.382959ms)
+✔ клиент отменяет только неподтверждённый заказ (0.053417ms)
+✔ статусы доставки меняются только событиями системы (0.048083ms)
+✔ доставленный и отменённый заказы конечные (0.044458ms)
+✔ стоимость доставки добавляется к небольшому заказу (0.373792ms)
+✔ от 1500 ₽ доставка бесплатная (0.533167ms)
+✔ пустой заказ и неверное количество отклоняются (0.154209ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.17225
+vite v5.4.21 building for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.32 kB
+dist/assets/index-Dq_uhv4Q.css    2.39 kB │ gzip:  1.04 kB
+dist/assets/index-d67GzW1H.js   152.89 kB │ gzip: 49.55 kB
+✓ built in 281ms
+FINAL VERIFICATION PASSED
+[55274] 2026/11/24 02:30:24.184280 [INF] Initiating Shutdown...
+[55274] 2026/11/24 02:30:24.184442 [INF] Server Exiting..
