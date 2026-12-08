@@ -1,0 +1,24 @@
+
+> orders-service@1.0.0 test
+> tsx --test src/**/*.test.ts
+
+✔ ресторан принимает новый заказ, клиент не может (0.399041ms)
+✔ клиент отменяет только неподтверждённый заказ (0.057959ms)
+✔ статусы доставки меняются только событиями системы (0.044042ms)
+✔ доставленный и отменённый заказы конечные (0.047875ms)
+✔ стоимость доставки добавляется к небольшому заказу (0.401167ms)
+✔ от 1500 ₽ доставка бесплатная (0.043375ms)
+✔ пустой заказ и неверное количество отклоняются (0.115333ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.298375
+npm notice
+npm notice New major version of npm available! 11.20.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

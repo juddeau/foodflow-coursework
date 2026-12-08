@@ -1,0 +1,20 @@
+$kind: http-request
+name: Restaurant menu
+method: POST
+url: http://localhost:4000/
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"query":"{restaurants{id name menu(onlyAvailable:true){id name price available}}}"}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HTTP 200 and valid catalog', function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.errors).to.be.undefined;
+        pm.expect(body.data.restaurants.length).to.be.above(0);
+        pm.expect(body.data.restaurants[0].menu.length).to.be.above(0);
+      });
